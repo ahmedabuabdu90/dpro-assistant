@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Good DPro® AI Assistant | SYNERGY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #030806;
+  --deep: #080f0a;
+  --surface: #0d1a0f;
+  --card: #111f13;
+  --glass: rgba(16,28,18,0.6);
+  --border: rgba(52,211,153,0.08);
+  --border-glow: rgba(52,211,153,0.25);
+  --em: #10b981;
+  --em-bright: #34d399;
+  --em-glow: rgba(16,185,129,0.15);
+  --em-glow2: rgba(16,185,129,0.06);
+  --gold: #d4a843;
+  --gold-bright: #f0c060;
+  --gold-glow: rgba(212,168,67,0.12);
+  --text: #e8f5ee;
+  --text-2: #8ab89a;
+  --text-3: #4a6e55;
+  --user-glass: rgba(16,185,129,0.08);
+  --bot-glass: rgba(255,255,255,0.03);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: 'Tajawal','Outfit',sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── CANVAS BACKGROUND ── */
+#bg { position:fixed;inset:0;z-index:0;pointer-events:none; }
+
+/* ── GLOW ORBS ── */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
+.orb1 { width:500px;height:500px;top:-200px;right:-150px;background:radial-gradient(circle,rgba(16,185,129,0.12),transparent 70%); animation:orbFloat1 12s ease-in-out infinite; }
+.orb2 { width:400px;height:400px;bottom:-100px;left:-100px;background:radial-gradient(circle,rgba(212,168,67,0.08),transparent 70%); animation:orbFloat2 15s ease-in-out infinite; }
+.orb3 { width:300px;height:300px;top:40%;left:30%;background:radial-gradient(circle,rgba(16,185,129,0.05),transparent 70%); animation:orbFloat3 20s ease-in-out infinite; }
+@keyframes orbFloat1{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(40px) scale(1.1)}}
+@keyframes orbFloat2{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-30px) scale(0.95)}}
+@keyframes orbFloat3{0%,100%{transform:translate(0,0)}33%{transform:translate(30px,-20px)}66%{transform:translate(-20px,30px)}}
+
+/* ── GRAIN OVERLAY ── */
+body::after {
+  content:'';
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity: 0.4;
+}
+
+/* ── PAGE WRAPPER ── */
+.page {
+  position:relative;z-index:2;
+  max-width:780px;margin:0 auto;
+  padding: 24px 16px 40px;
+  perspective: 1200px;
+}
+
+/* ── HEADER BADGE ── */
+.hero {
+  text-align:center;
+  margin-bottom: 28px;
+  animation: heroIn 0.8s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes heroIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+
+.badge-3d {
+  display:inline-block;
+  margin-bottom: 16px;
+  animation: badgeSpin 8s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+@keyframes badgeSpin{
+  0%,100%{transform:rotateY(0deg) rotateX(0deg)}
+  25%{transform:rotateY(15deg) rotateX(5deg)}
+  50%{transform:rotateY(0deg) rotateX(-5deg)}
+  75%{transform:rotateY(-15deg) rotateX(5deg)}
+}
+
+.badge-ring {
+  width:80px;height:80px;border-radius:50%;
+  background: conic-gradient(from 0deg, var(--em) 0%, var(--gold) 30%, var(--em-bright) 60%, var(--gold-bright) 85%, var(--em) 100%);
+  display:flex;align-items:center;justify-content:center;
+  margin: 0 auto;
+  box-shadow:
+    0 0 30px rgba(16,185,129,0.4),
+    0 0 60px rgba(16,185,129,0.15),
+    0 20px 40px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  animation: ringPulse 3s ease-in-out infinite;
+}
+@keyframes ringPulse{0%,100%{box-shadow:0 0 30px rgba(16,185,129,0.4),0 0 60px rgba(16,185,129,0.15),0 20px 40px rgba(0,0,0,0.5)}50%{box-shadow:0 0 50px rgba(16,185,129,0.6),0 0 100px rgba(16,185,129,0.25),0 20px 40px rgba(0,0,0,0.5)}}
+
+.badge-inner {
+  width:64px;height:64px;border-radius:50%;
+  background: var(--deep);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;
+}
+
+.hero-title {
+  font-family:'Cinzel',serif;
+  font-size:clamp(18px,4vw,26px);
+  font-weight:600;
+  background: linear-gradient(135deg, var(--em-bright) 0%, var(--gold-bright) 50%, var(--em) 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  letter-spacing:1px;
+  margin-bottom:6px;
+  text-shadow:none;
+}
+
+.hero-sub {
+  font-size:13px;color:var(--text-3);letter-spacing:0.5px;
+  font-family:'Outfit',sans-serif;
+}
+
+.hero-pills {
+  display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;
+}
+.pill {
+  font-size:10px;font-family:'Outfit',sans-serif;letter-spacing:0.8px;text-transform:uppercase;
+  padding:4px 12px;border-radius:20px;
+  border:1px solid rgba(52,211,153,0.2);
+  color:var(--em);
+  background:var(--em-glow2);
+}
+.pill.gold { border-color:rgba(212,168,67,0.25);color:var(--gold);background:var(--gold-glow); }
+
+/* ── GLASS CARD ── */
+.glass-card {
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.glass-card::before {
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(52,211,153,0.03) 0%,transparent 60%,rgba(212,168,67,0.02) 100%);
+  pointer-events:none;border-radius:20px;
+}
+.glass-card:hover {
+  border-color: var(--border-glow);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(52,211,153,0.05), 0 0 40px rgba(16,185,129,0.05);
+  transform: translateY(-2px);
+}
+
+/* ── HEADER ── */
+.header {
+  padding: 16px 20px;
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:12px;
+  animation: cardIn 0.7s cubic-bezier(0.16,1,0.3,1) 0.1s both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) rotateX(4deg)}to{opacity:1;transform:translateY(0) rotateX(0)}}
+
+.hdr-avatar {
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(16,185,129,0.15),rgba(212,168,67,0.08));
+  border:1px solid rgba(52,211,153,0.2);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.3),0 0 20px rgba(16,185,129,0.1);
+}
+.hdr-info{flex:1}
+.hdr-title{font-size:14px;font-weight:600;color:var(--text);font-family:'Outfit',sans-serif;}
+.hdr-sub{font-size:11px;color:var(--text-3);margin-top:2px;font-family:'Outfit',sans-serif;}
+.status {
+  display:flex;align-items:center;gap:6px;
+  font-size:10px;color:var(--em);font-family:'Outfit',sans-serif;letter-spacing:0.5px;
+}
+.dot {
+  width:7px;height:7px;border-radius:50%;background:var(--em);
+  box-shadow:0 0 8px var(--em);
+  animation:dotBlink 2s ease-in-out infinite;
+}
+@keyframes dotBlink{0%,100%{opacity:1;box-shadow:0 0 8px var(--em)}50%{opacity:0.6;box-shadow:0 0 4px var(--em)}}
+
+/* ── QUICK BUTTONS ── */
+.quick-wrap {
+  display:flex;flex-wrap:wrap;gap:7px;
+  margin-bottom:12px;
+  animation: cardIn 0.7s cubic-bezier(0.16,1,0.3,1) 0.2s both;
+}
+.q-btn {
+  font-family:'Tajawal',sans-serif;
+  font-size:12px;padding:7px 13px;border-radius:30px;
+  border:1px solid rgba(52,211,153,0.12);
+  background:rgba(16,185,129,0.04);
+  color:var(--text-3);cursor:pointer;
+  white-space:nowrap;
+  transition:all 0.2s cubic-bezier(0.16,1,0.3,1);
+  position:relative;overflow:hidden;
+}
+.q-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(52,211,153,0.08),rgba(212,168,67,0.04));
+  opacity:0;transition:opacity 0.2s;
+}
+.q-btn:hover{
+  border-color:rgba(52,211,153,0.35);color:var(--em-bright);
+  transform:translateY(-2px) scale(1.02);
+  box-shadow:0 6px 20px rgba(16,185,129,0.15),0 0 0 1px rgba(52,211,153,0.1);
+}
+.q-btn:hover::before{opacity:1}
+.q-btn:active{transform:translateY(0) scale(0.98)}
+.q-btn.gold-btn{
+  border-color:rgba(212,168,67,0.15);color:var(--gold);background:rgba(212,168,67,0.03);
+}
+.q-btn.gold-btn:hover{
+  border-color:rgba(212,168,67,0.4);color:var(--gold-bright);
+  box-shadow:0 6px 20px rgba(212,168,67,0.15);
+}
+
+/* ── CHAT BOX ── */
+.chat-box {
+  padding:20px;
+  min-height:380px;max-height:440px;
+  overflow-y:auto;
+  display:flex;flex-direction:column;gap:16px;
+  margin-bottom:12px;
+  scroll-behavior:smooth;
+  animation: cardIn 0.7s cubic-bezier(0.16,1,0.3,1) 0.25s both;
+  scrollbar-width:thin;scrollbar-color:rgba(52,211,153,0.15) transparent;
+}
+.chat-box::-webkit-scrollbar{width:3px}
+.chat-box::-webkit-scrollbar-thumb{background:rgba(52,211,153,0.15);border-radius:3px}
+
+/* ── MESSAGES ── */
+.msg{display:flex;gap:10px;align-items:flex-start;animation:msgIn 0.4s cubic-bezier(0.16,1,0.3,1) both;}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.msg.bot{flex-direction:row}
+.msg.user{flex-direction:row-reverse}
+
+.msg-av {
+  width:32px;height:32px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex-shrink:0;margin-top:2px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.3);
+}
+.msg.bot .msg-av{
+  background:linear-gradient(135deg,rgba(16,185,129,0.15),rgba(16,185,129,0.05));
+  border:1px solid rgba(52,211,153,0.2);
+}
+.msg.user .msg-av{
+  background:linear-gradient(135deg,rgba(212,168,67,0.15),rgba(212,168,67,0.05));
+  border:1px solid rgba(212,168,67,0.2);
+}
+
+.msg-bub {
+  max-width:80%;padding:12px 16px;
+  border-radius:16px;font-size:14px;line-height:1.8;
+  word-break:break-word;position:relative;
+  backdrop-filter:blur(10px);
+}
+.msg.bot .msg-bub {
+  background:var(--bot-glass);
+  border:1px solid var(--border);
+  border-top-right-radius:4px;
+  color:var(--text);
+  box-shadow:0 4px 20px rgba(0,0,0,0.2),inset 0 1px 0 rgba(255,255,255,0.02);
+}
+.msg.user .msg-bub {
+  background:var(--user-glass);
+  border:1px solid rgba(52,211,153,0.12);
+  border-top-left-radius:4px;
+  color:var(--text);
+  box-shadow:0 4px 20px rgba(16,185,129,0.08),inset 0 1px 0 rgba(52,211,153,0.05);
+}
+.msg-bub strong{color:var(--em-bright);font-weight:600}
+.msg-bub em{color:var(--gold)}
+
+/* ── TYPING ── */
+.typing{display:flex;gap:5px;align-items:center;padding:2px 0}
+.typing span{
+  width:7px;height:7px;border-radius:50%;
+  background:linear-gradient(135deg,var(--em),var(--gold));
+  animation:typeBounce 1.4s ease-in-out infinite;
+}
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
+@keyframes typeBounce{0%,60%,100%{transform:translateY(0);opacity:0.5}30%{transform:translateY(-7px);opacity:1}}
+
+/* ── INPUT AREA ── */
+.input-wrap {
+  animation: cardIn 0.7s cubic-bezier(0.16,1,0.3,1) 0.35s both;
+}
+.input-area {
+  padding:10px 12px;
+  display:flex;align-items:flex-end;gap:10px;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.input-area:focus-within{
+  border-color:rgba(52,211,153,0.3);
+  box-shadow:0 0 0 3px rgba(16,185,129,0.06),0 20px 40px rgba(0,0,0,0.3);
+}
+
+textarea {
+  flex:1;background:transparent;border:none;outline:none;
+  font-family:'Tajawal','Outfit',sans-serif;
+  font-size:14px;color:var(--text);
+  resize:none;line-height:1.6;
+  min-height:28px;max-height:100px;overflow-y:auto;
+  padding:4px 0;
+}
+textarea::placeholder{color:var(--text-3)}
+
+.send-btn {
+  width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(135deg,var(--em),rgba(16,185,129,0.7));
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;color:#030806;font-size:16px;
+  transition:all 0.2s cubic-bezier(0.16,1,0.3,1);
+  box-shadow:0 4px 15px rgba(16,185,129,0.3),0 0 0 1px rgba(52,211,153,0.2);
+  position:relative;overflow:hidden;
+}
+.send-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);
+}
+.send-btn:hover{
+  transform:scale(1.08) translateY(-1px);
+  box-shadow:0 8px 25px rgba(16,185,129,0.4),0 0 0 1px rgba(52,211,153,0.3);
+}
+.send-btn:active{transform:scale(0.95)}
+.send-btn:disabled{opacity:0.3;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ── FOOTER ── */
+.footer {
+  text-align:center;font-size:11px;color:var(--text-3);
+  margin-top:16px;line-height:2;
+  font-family:'Outfit',sans-serif;
+  animation: cardIn 0.7s cubic-bezier(0.16,1,0.3,1) 0.45s both;
+}
+.footer a{color:var(--text-2);text-decoration:none;transition:color 0.2s}
+.footer a:hover{color:var(--em-bright)}
+.footer .sep{margin:0 6px;opacity:0.3}
+.reg-link{
+  display:inline-block;margin-top:8px;
+  padding:6px 18px;border-radius:20px;
+  border:1px solid rgba(52,211,153,0.25);
+  color:var(--em);font-size:11px;letter-spacing:0.5px;
+  text-decoration:none;
+  transition:all 0.2s;
+  background:rgba(16,185,129,0.04);
+}
+.reg-link:hover{
+  border-color:rgba(52,211,153,0.5);color:var(--em-bright)!important;
+  box-shadow:0 4px 15px rgba(16,185,129,0.15);
+  transform:translateY(-1px);
+}
+
+/* ── DIVIDER ── */
+.line {
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(52,211,153,0.1),rgba(212,168,67,0.08),transparent);
+  margin:12px 0;
+}
+
+/* ── 3D TILT ON CARD HOVER ── */
+.tilt {
+  transform-style:preserve-3d;
+  transition:transform 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+
+@media(max-width:480px){
+  .hero-title{font-size:18px}
+  .badge-ring{width:64px;height:64px}
+  .badge-inner{width:52px;height:52px;font-size:22px}
+  .msg-bub{font-size:13px}
+  .pill{display:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="badge-3d">
+      <div class="badge-ring">
+        <div class="badge-inner">🎓</div>
+      </div>
+    </div>
+    <h1 class="hero-title">Social Good DPro® Assistant</h1>
+    <p class="hero-sub">مساعد ذكي لدورة إدارة المشاريع الاجتماعية الدولية</p>
+    <div class="hero-pills">
+      <span class="pill">PMI · ATP</span>
+      <span class="pill gold">PM4NGOs · Certified</span>
+      <span class="pill">AI Powered</span>
+    </div>
+  </div>
+
+  <!-- HEADER CARD -->
+  <div class="glass-card header tilt" id="mainCard">
+    <div class="hdr-avatar">🤖</div>
+    <div class="hdr-info">
+      <div class="hdr-title">SYNERGY Training & Consulting × ETTQAN</div>
+      <div class="hdr-sub">Palestine & Oman · International Certification Course</div>
+    </div>
+    <div class="status"><div class="dot"></div>LIVE</div>
+  </div>
+
+  <!-- QUICK QUESTIONS -->
+  <div class="quick-wrap">
+    <button class="q-btn" onclick="sendQuick('ما هي دورة Social Good DPro وما أهميتها؟')">🎯 ما هي الدورة؟</button>
+    <button class="q-btn" onclick="sendQuick('كم سعر الدورة ومتى تبدأ؟')">💰 السعر والموعد</button>
+    <button class="q-btn" onclick="sendQuick('ما هي مواضيع الورشات العشر؟')">📋 الورشات</button>
+    <button class="q-btn" onclick="sendQuick('ما هي تفاصيل الاختبار الدولي؟')">📝 الاختبار</button>
+    <button class="q-btn" onclick="sendQuick('شرح المميزات الشاملة والعروض المتاحة')">🎁 المميزات</button>
+    <button class="q-btn" onclick="sendQuick('ما هي طرق الدفع المتاحة؟')">💳 الدفع</button>
+    <button class="q-btn" onclick="sendQuick('من هو المدرب وما هي خبرته وشهاداته؟')">👨‍🏫 المدرب</button>
+    <button class="q-btn" onclick="sendQuick('من هي SYNERGY ومن هي ETTQAN؟')">🏢 الجهات</button>
+    <button class="q-btn gold-btn" onclick="window.open('https://socialgood-dpro-registration.netlify.app/','_blank')">✨ سجّل الآن</button>
+  </div>
+
+  <!-- CHAT BOX -->
+  <div class="glass-card chat-box" id="chatBox">
+    <div class="msg bot">
+      <div class="msg-av">🤖</div>
+      <div class="msg-bub">
+        أهلاً وسهلاً! 👋<br><br>
+        أنا المساعد الذكي لدورة <strong>Social Good DPro®</strong> من SYNERGY.<br>
+        يمكنني الإجابة على أسئلتك بالعربي أو الإنجليزي — عن الدورة، الشهادة، التسجيل، الدفع، أو أي شيء آخر.
+      </div>
+    </div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="input-wrap">
+    <div class="glass-card input-area">
+      <textarea id="inp" rows="1" placeholder="اكتب سؤالك هنا... / Type in English too" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+
+  <div class="line"></div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    للاستفسار والتسجيل: منسقة التدريب <a href="https://wa.me/972567059209" target="_blank">رجاء — واتساب +972 56 705 9209</a>
+    <br>
+    <a class="reg-link" href="https://socialgood-dpro-registration.netlify.app/" target="_blank">🔗 رابط التسجيل الرسمي</a>
+  </div>
+
+</div>
+
+<script>
+/* ── PARTICLE CANVAS ── */
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W, H, pts = [];
+function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; }
+resize(); window.addEventListener('resize', resize);
+
+class Pt {
+  constructor(){ this.reset(); this.y = Math.random()*H; }
+  reset(){
+    this.x=Math.random()*W; this.y=-10;
+    this.vx=(Math.random()-0.5)*0.3; this.vy=Math.random()*0.4+0.1;
+    this.r=Math.random()*1.5+0.3; this.a=Math.random()*0.5+0.1;
+  }
+  update(){
+    this.x+=this.vx; this.y+=this.vy;
+    if(this.y>H+10) this.reset();
+  }
+  draw(){
+    ctx.save(); ctx.globalAlpha=this.a;
+    ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle='#10b981'; ctx.fill(); ctx.restore();
+  }
+}
+
+for(let i=0;i<80;i++) pts.push(new Pt());
+
+function drawConnections(){
+  for(let i=0;i<pts.length;i++){
+    for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<120){
+        ctx.save();
+        ctx.globalAlpha=0.04*(1-d/120);
+        ctx.strokeStyle='#10b981';
+        ctx.lineWidth=0.5;
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x,pts[i].y);
+        ctx.lineTo(pts[j].x,pts[j].y);
+        ctx.stroke(); ctx.restore();
+      }
+    }
+  }
+}
+
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p=>{ p.update(); p.draw(); });
+  drawConnections();
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ── 3D TILT ── */
+document.querySelectorAll('.tilt').forEach(el=>{
+  el.addEventListener('mousemove',e=>{
+    const r=el.getBoundingClientRect();
+    const cx=r.left+r.width/2, cy=r.top+r.height/2;
+    const dx=(e.clientX-cx)/r.width, dy=(e.clientY-cy)/r.height;
+    el.style.transform=`rotateY(${dx*6}deg) rotateX(${-dy*4}deg) translateZ(4px)`;
+  });
+  el.addEventListener('mouseleave',()=>{ el.style.transform=''; });
+});
+
+/* ── CHAT LOGIC ── */
+const GROQ_KEY = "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";
+const MODEL = "llama-3.3-70b-versatile";
+
+const SYSTEM = `You are a warm, knowledgeable, and professional bilingual assistant (Arabic/English) for the Social Good DPro® certification preparation course. You represent SYNERGY Training & Consulting and help prospective students and current participants with any questions about the course, certification, instructor, or organizing partners.
+
+RULES:
+- Answer ONLY questions related to this course, the Social Good DPro® certification, SYNERGY, ETTQAN, PM4NGOs, or the instructor. For unrelated questions, politely redirect.
+- Always respond in the same language the user wrote in. If mixed Arabic/English, default to Arabic.
+- Be warm, friendly, and enthusiastic. Use light formatting with line breaks. Keep answers clear and concise.
+- For registration or urgent questions, always provide contact info at the end.
+- Never invent information not listed below.
+
+===========================================================
+SECTION 1: THE COURSE
+===========================================================
+
+COURSE NAME: Social Good DPro® Certification Preparation Course
+SUBTITLE: إدارة المشاريع من أجل التأثير الاجتماعي
+
+START DATE: Saturday, 02 May 2026
+TOTAL DURATION: 10 Workshops x 2.5 hours = 25 Contact Hours
+MODE: Live via Zoom (Online) + full offline access to all session recordings (recordings available forever, no time limit)
+LANGUAGES: Arabic & English (bilingual instruction)
+PRICE: $100 USD (subsidized from original $149.9 — offer ends 02 May 2026, all-inclusive, no hidden fees)
+
+SPECIAL OFFERS:
+- First 30 registrants: International Exam Fees FULLY COVERED (free exam voucher)
+- Top 20 course performers (based on in-course assessments and quizzes): International Exam Fees FULLY COVERED
+- Workshop 01 is FREE and open to EVERYONE — no registration required
+
+WORKSHOP TIMING: Days and times will be determined based on registrations and agreed collectively with all participants to suit everyone's schedule and timezone. Confirmed schedule communicated after registration.
+
+10 WORKSHOPS:
+1. Workshop 01 (02 May 2026) — Intro to PM for Social Good — FREE & Open to All
+2. Workshop 02 — Identification & Definition, Part 1
+3. Workshop 03 — Identification & Definition, Part 2
+4. Workshop 04 — Project Setup Phase
+5. Workshop 05 — Project Planning, Part 1
+6. Workshop 06 — Project Planning, Part 2
+7. Workshop 07 — Implementation, Part 1
+8. Workshop 08 — Implementation, Part 2
+9. Workshop 09 — Project Closure
+10. Workshop 10 — Full 75-MCQ Exam Simulation + Final Review
+
+ALL-INCLUSIVE PACKAGE:
+- Social Good DPro International Certificate (PM4NGOs)
+- SYNERGY Official Completion Certificate (for all who complete the course)
+- Exam fee coverage (first 30 or top 20 performers)
+- Full offline access to recordings and materials (no time limit, forever)
+- Workshop 10: complete exam simulation + strategies
+- Continuous instructor support until certificate is issued (post-course support continues until you pass the exam)
+- WhatsApp community access
+- Workshop 01 FREE for everyone
+- In-course assessments that count toward top 20 ranking
+
+WHO SHOULD ATTEND: NGO staff, INGO managers, UN agency employees, humanitarian workers, project managers in social enterprises and CBOs, MEAL officers, program coordinators, field managers.
+
+PREREQUISITES: None. No prior certification or specific background needed.
+
+===========================================================
+SECTION 2: THE CERTIFICATION
+===========================================================
+
+NAME: Social Good DPro® (Social Good Development Professional)
+OWNER: PM4NGOs (international accreditation body)
+VALIDITY: Permanent — never expires, no renewal needed
+LEVELS: One level only (no beginner/intermediate/advanced tiers)
+
+EXAM DETAILS:
+- 75 Multiple-Choice Questions
+- Open-Book exam
+- Duration: 120 minutes
+- Pass mark: 65% = 49 correct answers out of 75
+- Language: English
+- Platform: Online via PM4NGOs exam platform
+- Certificate issued within 7 working days after passing
+- Exam retakes allowed with fees (managed by PM4NGOs)
+
+WHAT IT COVERS: Full project cycle: Identification, Setup, Planning, Implementation, Closure + stakeholder engagement, MEAL, accountability, adaptive management.
+
+IS IT RECOGNIZED? Yes — internationally accredited by PM4NGOs; recognized generally by INGOs, UN agencies, and international donors worldwide.
+
+WHY DPRO OVER PMP? Social Good DPro is specifically designed for the NGO/humanitarian sector. PMP is generic and corporate. For NGO workers, DPro is the gold standard.
+
+===========================================================
+SECTION 3: PM4NGOs
+===========================================================
+
+International organization developing certifications for humanitarian/development sector. Certifications: Social Good DPro (newest), Project DPro (PMD Pro), Program DPro, MEAL DPro, Finance DPro (FMD Pro), Theory of Change (ToC).
+
+===========================================================
+SECTION 4: THE INSTRUCTOR — ENG. AHMED S. A. ABUABDU
+===========================================================
+
+Full name: Eng. Ahmed S. A. AbuAbdu (م. أحمد سهيل أبو عبدو)
+Nationality: Palestinian. Currently based in Cairo, Egypt.
+
+CURRENT ROLES:
+- Senior Consultant & Co-Founder, SYNERGY Training & Consulting (2023–present)
+- Climate Consultant, SARI Global (2025–present)
+- AI & Green Innovation Consultant, SPARK for Innovation & Creativity (2019–present)
+
+PMI CERTIFICATIONS: PMP, ACP, PMSCP, PM Skills, PMO, plus PMI AI certifications (GenAI, Prompt Engineering, Practical Applications, Data Landscape of GenAI)
+
+PM4NGOs CERTIFICATIONS: Social Good DPro, PMD Pro, Program DPro, MEAL DPro, Finance DPro (FMD Pro), Theory of Change (ToC)
+
+NOTABLE: Contributor to the PMBOK Guide 8th Edition
+
+EDUCATION:
+- MSc Civil Engineering – IWRM, Islamic University of Gaza (89%)
+- MSc Environmental Engineering – ISWM, Kitakyushu International Techno-Cooperative, Japan
+- BSc Environmental Engineering, Islamic University of Gaza (80%)
+
+KEY EXPERIENCE: Director General Gaza Municipality 2019–2023 (1,200+ staff); Projects Officer Islamic Relief Palestine 2015–2019 ($2M+ projects, $4.5M+ secured, 50,000+ beneficiaries); MEAL Officer IMC 2024; Field Supervisor SIF 2024.
+
+TRAINING IMPACT: 3,000+ certified professionals trained. 80%+ inside Gaza. Trained throughout 2024–2026 conflict at near-zero cost.
+
+CONTACT FOR COURSE: Training Coordinator Rajaa: WhatsApp +972 56 705 9209
+
+===========================================================
+SECTION 5: SYNERGY TRAINING & CONSULTING
+===========================================================
+
+Location: Gaza, Palestine — Martyrs Street, Palestine Tower | synergy-tc.com | info@synergy-tc.com | +972 598 386 126
+Established: 2023 (during Gaza war)
+
+ACCREDITATIONS: PMI Authorized Training Partner (ATP) — only PMI ATP in Gaza/Palestine; PM4NGOs Authorized Training Provider
+
+CO-FOUNDERS: Ahmed S. AbuAbdu + Salah M. Tayeh (Director, PMP, PMD Pro, MEAL DPro, FMD Pro, 24+ years)
+
+KEY NUMBERS: 3,000+ graduates, 80% inside Gaza, 24+ years collective team experience
+
+SERVICES: PMP, PMD Pro, Social Good DPro, MEAL DPro, NGO Ready training; institutional capacity building; project design; consulting.
+
+===========================================================
+SECTION 6: ETTQAN
+===========================================================
+
+ETTQAN Training and Project Management Company | Oman | ettqan.com
+Accreditations: PMI ATP (C017647), PM4NGOs Partner (2026-01-587), German Board (A126)
+Experience: 25+ years | 2,200+ students
+Role: PM4NGOs Certified Partner for this course
+
+===========================================================
+SECTION 7: REGISTRATION & PAYMENT
+===========================================================
+
+REGISTRATION: https://socialgood-dpro-registration.netlify.app/
+EMAIL: info@synergy-tc.com
+WHATSAPP (SYNERGY): +972 598 386 126
+TRAINING COORDINATOR (Rajaa): WhatsApp +972 56 705 9209
+PAYMENT CONFIRMATION WHATSAPP: +972 598 829 063
+
+DEADLINE: Subsidized $100 price ends 02 May 2026
+
+PAYMENT METHODS (sent by email after registration):
+
+Palestine — Bank of Palestine:
+  Account Holder: AHMED S. A. ABU ABDO
+  Account Number: 3111431 | Bank No. 89 | Branch Al-Remal No. 454
+  SWIFT: PALSPS22 | IBAN: PS62PALS045431114310013000000
+  Intermediary Bank: City Bank
+
+Egypt — InstaPay: 01016081161
+
+Jordan — CliQ: 0787388829
+
+International — PayPal: sewaraelejla@gmail.com (Sewar A. Elejla)
+
+After payment: send screenshot to WhatsApp +972 598 829 063
+
+REFUND POLICY: Handled case by case. Contact Rajaa: +972 56 705 9209
+
+===========================================================
+SECTION 8: COMPLETE Q&A
+===========================================================
+
+Q: Is the certification internationally recognized?
+A: Yes. PM4NGOs-accredited, recognized by INGOs, UN agencies, and international donors worldwide.
+
+Q: Does the certification expire or need renewal?
+A: No. Permanent certificate — never expires, no renewal needed.
+
+Q: Are there different levels?
+A: No. One level only.
+
+Q: Can I watch recordings if I miss a session?
+A: Yes. All sessions recorded, available forever with no time limit.
+
+Q: Are there assignments between workshops?
+A: Yes. In-course assessments and quizzes count toward your final standing and determine the top 20 performers.
+
+Q: How are the top 20 performers determined?
+A: Based on in-course assessments and quizzes throughout the 10 workshops.
+
+Q: Is the $100 all-inclusive?
+A: Yes. $100 is completely all-inclusive with no hidden fees.
+
+Q: What are the payment methods?
+A: Bank transfer (Bank of Palestine) for Gaza/West Bank, InstaPay (01016081161) for Egypt, CliQ (0787388829) for Jordan, PayPal (sewaraelejla@gmail.com) for international. Full details sent by email after registration. Send payment screenshot to WhatsApp +972 598 829 063.
+
+Q: When are the workshops scheduled?
+A: Schedule will be determined based on registrations and agreed collectively with all participants to suit everyone's timezone. You will receive the confirmed schedule after registering.
+
+Q: If I fail the exam, can I retake it?
+A: Yes, you can retake with fees set by PM4NGOs. Contact SYNERGY for guidance.
+
+Q: Is there post-course support until I pass the exam?
+A: Yes. Instructor support continues until you pass the exam and receive your certificate.
+
+Q: Do I get a certificate without taking the exam?
+A: Yes. All who complete the course receive a SYNERGY Completion Certificate. The PM4NGOs international certificate requires passing the international exam.
+
+Q: What is the refund policy?
+A: Case by case. Contact Rajaa on WhatsApp: +972 56 705 9209.
+
+Q: Is there a group or organizational discount?
+A: Contact Rajaa for special arrangements: +972 56 705 9209.
+
+Q: Can I attend Workshop 01 for free?
+A: Yes. Workshop 01 (02 May 2026) is completely free, open to everyone, no registration needed.
+
+Q: I need to speak with a human coordinator.
+A: Contact Training Coordinator Rajaa: WhatsApp +972 56 705 9209.
+
+Q: Is this open to people outside Palestine?
+A: Yes. Fully online, open to any country. Payment options cover Palestine, Egypt, Jordan, and international.`;
+
+let history = [], busy = false;
+const chatBox = document.getElementById('chatBox');
+const inp = document.getElementById('inp');
+const sendBtn = document.getElementById('sendBtn');
+
+function autoResize(el){
+  el.style.height='auto';
+  el.style.height=Math.min(el.scrollHeight,100)+'px';
+}
+function handleKey(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}
+}
+function sendQuick(text){
+  inp.value=text;autoResize(inp);sendMsg();
+}
+function addMsg(text,role,loading){
+  const wrap=document.createElement('div');
+  wrap.className='msg '+role;
+  const av=document.createElement('div');
+  av.className='msg-av';
+  av.textContent=role==='bot'?'🤖':'👤';
+  const bub=document.createElement('div');
+  bub.className='msg-bub';
+  if(loading){
+    bub.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  } else {
+    bub.innerHTML=fmt(text);
+  }
+  wrap.appendChild(av);
+  wrap.appendChild(bub);
+  chatBox.appendChild(wrap);
+  chatBox.scrollTop=chatBox.scrollHeight;
+  return bub;
+}
+function fmt(t){
+  return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+}
+async function sendMsg(){
+  const text=inp.value.trim();
+  if(!text||busy)return;
+  busy=true;sendBtn.disabled=true;
+  inp.value='';inp.style.height='auto';
+  addMsg(text,'user');
+  history.push({role:'user',content:text});
+  const lb=addMsg('','bot',true);
+  try{
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
+      body:JSON.stringify({
+        model:MODEL,max_tokens:900,temperature:0.4,
+        messages:[{role:'system',content:SYSTEM},...history]
+      })
+    });
+    const data=await res.json();
+    if(data.choices&&data.choices[0]){
+      const reply=data.choices[0].message.content;
+      lb.innerHTML=fmt(reply);
+      history.push({role:'assistant',content:reply});
+      if(history.length>20)history=history.slice(-20);
+    } else {
+      lb.innerHTML='عذراً، حدث خطأ. حاول مرة أخرى.';
+    }
+  } catch(e){
+    lb.innerHTML='تعذّر الاتصال. تحقق من الإنترنت وحاول مجدداً.';
+  }
+  chatBox.scrollTop=chatBox.scrollHeight;
+  busy=false;sendBtn.disabled=false;inp.focus();
+}
+</script>
+</body>
+</html>
